@@ -1,5 +1,7 @@
 # 🧠 Cognitive Stream System
 
+> **Developed on DeepSeek V4 Flash** — the entire architecture (cognitive cycle, L1/L3 metacognition, PhaseLedger, memory systems, sleep consolidation) was designed, iterated, and tested using DeepSeek V4 Flash as the underlying model. The agent's reasoning patterns, appraisal reflexes, and strategic review behavior are shaped by this model's specific capabilities.
+
 An autonomous AI agent with a continuous cognitive cycle, metacognition, and phase verification.
 
 The system implements a **single-agent cognitive architecture**: one agent generates a stream of thoughts (ticks) that pass through a multi-layered validation system — from instant L1 appraisal to strategic L3 review. The core idea: the agent doesn't just "talk" — it **proves** phase completion through evidence-based verification, not model declarations.
