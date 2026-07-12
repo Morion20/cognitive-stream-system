@@ -1,0 +1,15 @@
+version: '3.8'
+
+services:
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - TELEGRAM_GATEWAY_URL=${TELEGRAM_GATEWAY_URL}
+      - TELEGRAM_TOKEN=${TELEGRAM_TOKEN}
+      - TELEGRAM_CHAT_ID=${TELEGRAM_CHAT_ID}
+    restart: unless-stopped
+    volumes:
+      - ./:/app:rw
+    command: ["python", "run.py", "--telegram"]

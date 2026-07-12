@@ -1,0 +1,15 @@
+{
+  "cmd": [
+    "wsl.exe",
+    "-d",
+    "Ubuntu",
+    "-u",
+    "morion",
+    "-e",
+    "bash",
+    "-lc",
+    "echo hello; pwd"
+  ],
+  "timestamp": 1774387758.9800334,
+  "error": "Command '['wsl.exe', '-d', 'Ubuntu', '-u', 'morion', '-e', 'bash', '-lc', 'echo hello; pwd']' timed out after 15 seconds"
+}

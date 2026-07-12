@@ -1,0 +1,4 @@
+{
+  "summary": "WSL command ok: echo async-check; pwd",
+  "formatted": "command: echo async-check; pwd\nuser: morion\ndistro: Ubuntu\ncwd: /mnt/d/Work/Agent/Project 1.6\nexit_code: 0\nstdout:\nasync-check\n/mnt/d/Work/Agent/Project 1.6\n\n__COPILOT_DONE__=0\nstderr:\n<empty>"
+}

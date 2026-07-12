@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cognitive Stream Observatory</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg-main: #f4efe6;
+            --bg-panel: rgba(255, 251, 245, 0.84);
+            --bg-strong: #fffaf1;
+            --ink: #1f2937;
+            --muted: #70685e;
+            --line: rgba(63, 49, 35, 0.12);
+            --accent: #0f766e;
+            --accent-soft: rgba(15, 118, 110, 0.14);
+            --thought: #0f766e;
+            --sense: #2563eb;
+            --sleep: #c2410c;
+            --system: #7c3aed;
+            --warning: #d97706;
+            --danger: #dc2626;
+            --shadow: 0 28px 80px rgba(38, 31, 22, 0.12);
+        }
+
+        body {
+            min-height: 100vh;
+            overflow-x: hidden;
+            overflow-y: auto;
+            font-family: "Segoe UI", "Trebuchet MS", sans-serif;
+            color: var(--ink);
+            background:
+                radial-gradient(circle at top left, rgba(15, 118, 110, 0.18), transparent 30%),
+                radial-gradient(circle at top right, rgba(194, 65, 12, 0.18), transparent 32%),
+                linear-gradient(160deg, #f8f3eb 0%, #ede4d5 52%, #f5f0e7 100%);
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-rows: auto 1fr;
+            min-height: 100vh;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 24px;
+            padding: 22px 28px 18px;
+            border-bottom: 1px solid var(--line);
+            backdrop-filter: blur(14px);
+            background: rgba(255, 247, 237, 0.72);
+        }
+
+        .header-copy {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            width: fit-content;
+            padding: 7px 12px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.6);
+            border: 1px solid var(--line);
+            color: var(--muted);
+            font-size: 12px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .header h1 {
+            font-size: clamp(28px, 3vw, 42px);
+            line-height: 1;
+            letter-spacing: -0.04em;
+        }
+
+        .header p {
+            max-width: 840px;
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .status-cluster {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 14px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.7);
+            border: 1px solid var(--line);
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--ink);
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 999px;
+            background: var(--danger);
+            box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.28);
+        }
+
+        .status-dot.connected {
+            background: var(--accent);
+            animation: pulse 2s infinite;
+        }
+
+        .workspace {
+            display: grid;
+            grid-template-columns: 330px minmax(0, 1fr) 320px;
+            gap: 18px;
+            padding: 18px;
+            min-height: 0;
+            min-block-size: 100vh;
+        }
+
+        .panel {
+            min-height: 0;
+            overflow: hidden;
+            border: 1px solid var(--line);
+            border-radius: 26px;
+            background: var(--bg-panel);
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(18px);
+        }
+
+        .panel-scroll {
+            height: 100%;
+            overflow-y: auto;
+        }
+
+        .panel-section {
+            padding: 22px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .panel-section:last-child {
+            border-bottom: none;
+        }
+
+        .section-title {
+            margin-bottom: 12px;
+            color: var(--muted);
+            font-size: 12px;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+
+        .section-copy {
+            margin-bottom: 14px;
+            color: var(--muted);
+            line-height: 1.5;
+            font-size: 13px;
+        }
+
+        textarea,
+        input[type="text"],
+        input[type="number"],
+        input[type="range"],
+        select {
+            width: 100%;
+        }
+
+        textarea,
+        input[type="text"],
+        input[type="number"],
+        select {
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.7);
+            color: var(--ink);
+            padding: 13px 14px;
+            font: inherit;
+        }
+
+        textarea {
+            min-height: 170px;
+            resize: vertical;
+            line-height: 1.6;
+        }
+
+        textarea:focus,
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        select:focus {
+            outline: none;
+            border-color: rgba(15, 118, 110, 0.4);
+            box-shadow: 0 0 0 4px rgba(15, 118, 110, 0.08);
+        }
+
+        .controls-grid {
+            display: grid;
+            gap: 14px;
+        }
+
+        .control-group {
+            display: grid;
+            gap: 8px;
+        }
+
+        .control-group label,
+        .checkbox-label {
+            font-size: 13px;
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        .range-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .range-value {
+            font-size: 12px;
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        .checkbox-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--accent);
+        }
+
+        .button-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        button {
+            border: none;
+            border-radius: 14px;
+            padding: 12px 16px;
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+        }
+
+        button:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 14px 24px rgba(31, 41, 55, 0.12);
+        }
+
+        button:disabled {
+            opacity: 0.46;
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #0f766e, #14b8a6);
+            color: white;
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #f59e0b, #f97316);
+            color: white;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #dc2626, #ef4444);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.82);
+            color: var(--ink);
+            border: 1px solid var(--line);
+        }
+
+        .btn-full {
+            grid-column: 1 / -1;
+        }
+
+        .stream-panel {
+            display: grid;
+            grid-template-rows: auto auto 1fr;
+        }
+
+        .stream-top {
+            padding: 18px 22px 14px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .stream-hero {
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            align-items: flex-start;
+            margin-bottom: 18px;
+        }
+
+        .stream-hero h2 {
+            font-size: 24px;
+            line-height: 1;
+        }
+
+        .stream-hero p {
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.5;
+            margin-top: 8px;
+            max-width: 640px;
+        }
+
+        .phase-banner {
+            min-width: 190px;
+            padding: 16px;
+            border-radius: 22px;
+            background: linear-gradient(145deg, rgba(15, 118, 110, 0.16), rgba(37, 99, 235, 0.12));
+            border: 1px solid rgba(15, 118, 110, 0.14);
+        }
+
+        .phase-label {
+            font-size: 11px;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            margin-bottom: 8px;
+        }
+
+        .phase-value {
+            font-size: 24px;
+            font-weight: 800;
+        }
+
+        .phase-subtle {
+            margin-top: 6px;
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .metric-card {
+            padding: 14px 16px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.76);
+            border: 1px solid var(--line);
+        }
+
+        .metric-card strong {
+            display: block;
+            font-size: 12px;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 8px;
+        }
+
+        .metric-value {
+            font-size: 26px;
+            font-weight: 800;
+            line-height: 1;
+            margin-bottom: 10px;
+        }
+
+        .metric-track {
+            height: 8px;
+            border-radius: 999px;
+            background: rgba(31, 41, 55, 0.08);
+            overflow: hidden;
+        }
+
+        .metric-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: inherit;
+            transition: width 0.28s ease;
+        }
+
+        .metric-fill.novelty { background: linear-gradient(90deg, #14b8a6, #0f766e); }
+        .metric-fill.uncertainty { background: linear-gradient(90deg, #f59e0b, #f97316); }
+        .metric-fill.sleep { background: linear-gradient(90deg, #fb923c, #c2410c); }
+        .metric-fill.progress { background: linear-gradient(90deg, #2563eb, #0f766e); }
+
+        .need-grid {
+            display: grid;
+            gap: 10px;
+        }
+
+        .need-row {
+            display: grid;
+            grid-template-columns: 112px 1fr 48px;
+            align-items: center;
+            gap: 10px;
+            font-size: 13px;
+        }
+
+        .need-label {
+            color: var(--muted);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            font-size: 11px;
+        }
+
+        .need-track {
+            height: 8px;
+            border-radius: 999px;
+            background: rgba(31, 41, 55, 0.08);
+            overflow: hidden;
+        }
+
+        .need-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: inherit;
+            background: linear-gradient(90deg, #2563eb, #0f766e);
+            transition: width 0.28s ease;
+        }
+
+        .need-value {
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+            color: var(--ink);
+            font-weight: 700;
+        }
+
+        .state-box {
+            padding: 14px 16px;
+            border-radius: 18px;
+            background: rgba(255, 255, 255, 0.7);
+            border: 1px solid var(--line);
+            color: var(--muted);
+            line-height: 1.5;
+            font-size: 13px;
+        }
+
+        .stream-toolbar {
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            align-items: center;
+            flex-wrap: wrap;
+            padding: 14px 22px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .filter-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .filter-tab {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 14px;
+            border-radius: 999px;
+            border: 1px solid var(--line);
+            background: rgba(255, 255, 255, 0.74);
+            color: var(--ink);
+        }
+
+        .filter-tab.active {
+            background: var(--ink);
+            color: white;
+        }
+
+        .filter-badge {
+            min-width: 22px;
+            padding: 1px 7px;
+            border-radius: 999px;
+            background: rgba(31, 41, 55, 0.1);
+            font-size: 11px;
+        }
+
+        .filter-tab.active .filter-badge {
+            background: rgba(255, 255, 255, 0.18);
+        }
+
+        .inject-row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex: 1;
+            justify-content: flex-end;
+        }
+
+        .inject-row input {
+            max-width: 340px;
+        }
+
+        .stream-content {
+            padding: 18px 22px 24px;
+            overflow-y: auto;
+            min-height: 0;
+            scroll-behavior: smooth;
+        }
+
+        .empty-state {
+            display: grid;
+            place-items: center;
+            min-height: 360px;
+            padding: 42px;
+            border: 1px dashed rgba(31, 41, 55, 0.16);
+            border-radius: 28px;
+            background: rgba(255, 255, 255, 0.46);
+            text-align: center;
+            color: var(--muted);
+        }
+
+        .empty-state-icon {
+            font-size: 54px;
+            margin-bottom: 14px;
+        }
+
+        .event-card {
+            margin-bottom: 14px;
+            padding: 18px 18px 16px;
+            border-radius: 22px;
+            border: 1px solid var(--line);
+            background: var(--bg-strong);
+            box-shadow: 0 18px 36px rgba(31, 41, 55, 0.08);
+            content-visibility: auto;
+            contain-intrinsic-size: auto 120px;
+        }
+
+        .event-card.hidden {
+            display: none;
+        }
+
+        .event-card.thought { border-left: 5px solid var(--thought); }
+        .event-card.sense { border-left: 5px solid var(--sense); }
+        .event-card.sleep { border-left: 5px solid var(--sleep); }
+        .event-card.system { border-left: 5px solid var(--system); }
+        .event-card.user { border-left: 5px solid var(--warning); }
+
+        .event-header {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+
+        .event-title-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .event-title {
+            display: inline-flex;
+            gap: 10px;
+            align-items: center;
+            font-size: 16px;
+            font-weight: 800;
+        }
+
+        .event-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            width: fit-content;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: rgba(31, 41, 55, 0.06);
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .event-counter {
+            padding: 6px 10px;
+            border-radius: 999px;
+            background: rgba(31, 41, 55, 0.06);
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .event-body {
+            line-height: 1.65;
+            white-space: pre-wrap;
+            font-size: 14px;
+        }
+
+        .event-meta {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        .meta-box {
+            padding: 12px 13px;
+            border-radius: 16px;
+            background: rgba(31, 41, 55, 0.04);
+        }
+
+        .meta-box strong {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 11px;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .meta-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .tag {
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.84);
+            border: 1px solid rgba(31, 41, 55, 0.08);
+            font-size: 12px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .stat-card {
+            padding: 16px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.76);
+            border: 1px solid var(--line);
+        }
+
+        .stat-card strong {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--muted);
+            font-size: 11px;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+
+        .stat-number {
+            font-size: 30px;
+            font-weight: 800;
+            line-height: 1;
+        }
+
+        .insight-box {
+            padding: 16px;
+            border-radius: 20px;
+            border: 1px solid rgba(15, 118, 110, 0.16);
+            background: linear-gradient(135deg, rgba(15, 118, 110, 0.08), rgba(37, 99, 235, 0.06));
+            color: var(--ink);
+            line-height: 1.55;
+            font-size: 14px;
+        }
+
+        .info-stack {
+            display: grid;
+            gap: 10px;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .info-row span:last-child {
+            color: var(--ink);
+            font-weight: 700;
+            text-align: right;
+        }
+
+        .mini-progress {
+            margin-top: 10px;
+        }
+
+        .mini-progress .progress-track {
+            height: 9px;
+            border-radius: 999px;
+            background: rgba(31, 41, 55, 0.08);
+            overflow: hidden;
+        }
+
+        .mini-progress .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #2563eb, #0f766e);
+            transition: width 0.28s ease;
+        }
+
+        .mini-progress .progress-copy {
+            margin-top: 8px;
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(15, 118, 110, 0.26); }
+            50% { box-shadow: 0 0 0 10px rgba(15, 118, 110, 0); }
+        }
+
+        @keyframes rise {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(31, 41, 55, 0.18);
+            border-radius: 999px;
+        }
+
+        @media (max-width: 1380px) {
+            .workspace {
+                grid-template-columns: 300px minmax(0, 1fr);
+                grid-template-areas:
+                    "controls stream"
+                    "stats stream";
+            }
+
+            .controls-panel { grid-area: controls; }
+            .stream-panel { grid-area: stream; }
+            .stats-panel { grid-area: stats; }
+        }
+
+        @media (max-width: 1080px) {
+            .dashboard {
+                height: auto;
+                min-height: 100vh;
+            }
+
+            .workspace {
+                grid-template-columns: 1fr;
+                grid-template-areas:
+                    "controls"
+                    "stats"
+                    "stream";
+                min-block-size: auto;
+            }
+
+            .panel {
+                min-height: 320px;
+            }
+
+            .metrics-grid,
+            .stats-grid,
+            .event-meta {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 720px) {
+            .header {
+                padding: 18px 16px;
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .workspace {
+                padding: 12px;
+            }
+
+            .stream-hero,
+            .stream-toolbar,
+            .inject-row {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .metrics-grid,
+            .stats-grid,
+            .event-meta,
+            .button-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .phase-banner {
+                min-width: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <header class="header">
+            <div class="header-copy">
+                <div class="eyebrow">Cognitive Stream Observatory</div>
+                <h1>Візуалізація безперервного мислення</h1>
+                <p>Дашборд показує когнітивні такти, сенсорні запити, петлю наміру й світового результату, накопичення вузлів уваги, тиск на сон і фази консолідації пам’яті в реальному часі.</p>
+            </div>
+            <div class="status-cluster">
+                <div class="status-pill">
+                    <div class="status-dot" id="wsDot"></div>
+                    <span id="wsStatusText">Відключено</span>
+                </div>
+                <div class="status-pill">Фаза: <span id="phaseStatus">Idle</span></div>
+                    <div class="status-pill">Режим: <span id="systemMode">Standby</span></div>
+                    <div class="status-pill" id="bridgePill" style="display:none">
+                        <div class="status-dot" id="bridgeDot"></div>
+                        <span id="bridgeStatusText">OpenCode: —</span>
+                    </div>
+            </div>
+        </header>
+
+        <main class="workspace">
+            <aside class="panel controls-panel">
+                <div class="panel-scroll">
+                    <section class="panel-section">
+                        <div class="section-title">Задача</div>
+                        <div class="section-copy">Опишіть середовище або проблему, у якій агент має думати, робити сенсорні перевірки та переходити в сон для консолідації.</div>
+                        <textarea id="taskInput" placeholder="Приклад:
+Побудуй план дослідження для автономного агента, який має відслідковувати зміни в середовищі, накопичувати інсайти та уникати повторюваної саморефлексії."></textarea>
+                    </section>
+
+                    <section class="panel-section">
+                        <div class="section-title">Параметри циклу</div>
+                        <div class="controls-grid">
+                            <div class="control-group">
+                                <label for="maxIterations">Максимум тактів</label>
+                                <input type="number" id="maxIterations" value="50" min="1" max="200">
+                            </div>
+                            <div class="control-group">
+                                <div class="range-row">
+                                    <label for="temperature">Температура</label>
+                                    <span class="range-value" id="tempValue">0.7</span>
+                                </div>
+                                <input type="range" id="temperature" min="0" max="1" step="0.1" value="0.7">
+                            </div>
+                            <div class="control-group">
+                                <label for="environmentMode">Режим середовища</label>
+                                <select id="environmentMode">
+                                    <option value="observe">observe</option>
+                                    <option value="propose">propose</option>
+                                    <option value="act" selected>act</option>
+                                </select>
+                            </div>
+                            <label class="checkbox-row checkbox-label">
+                                <input type="checkbox" id="use8k">
+                                Використовувати 8K токенів
+                            </label>
+                            <label class="checkbox-row checkbox-label">
+                                <input type="checkbox" id="useJson">
+                                JSON режим
+                            </label>
+                            <label class="checkbox-row checkbox-label">
+                                <input type="checkbox" id="compactMode">
+                                Компактні промпти
+                            </label>
+                        </div>
+                    </section>
+
+                    <section class="panel-section">
+                        <div class="section-title">Керування</div>
+                        <div class="button-grid">
+                            <button class="btn-primary btn-full" id="startBtn" onclick="startTask()">Запустити цикл</button>
+                            <button class="btn-warning" id="pauseBtn" onclick="pauseTask()" disabled>Пауза</button>
+                            <button class="btn-danger btn-full" id="stopBtn" onclick="stopTask()" disabled>Зупинити</button>
+                            <button class="btn-secondary btn-full" onclick="clearOutput()">Очистити потік</button>
+                        </div>
+                    </section>
+
+                    <section class="panel-section">
+                        <div class="section-title">Ін’єкція контексту</div>
+                        <div class="section-copy">Додаткова інформація буде поставлена в чергу й стане частиною наступного когнітивного такту.</div>
+                        <div class="controls-grid">
+                            <input type="text" id="contextInput" placeholder="Наприклад: у логах з’явилася нова помилка" disabled>
+                            <button class="btn-secondary" id="injectBtn" onclick="injectContext()" disabled>Додати сигнал</button>
+                        </div>
+                    </section>
+                </div>
+            </aside>
+
+            <section class="panel stream-panel">
+                <div class="stream-top">
+                    <div class="stream-hero">
+                        <div>
+                            <div class="section-title">Живий потік</div>
+                            <h2>Когнітивні такти</h2>
+                            <p>Кожна картка відповідає рішенню системи: продовжити думку, запросити сенсорний знімок, сформувати намір дії, отримати результат світу, увійти в сон або винести інсайт назовні.</p>
+                        </div>
+                        <div class="phase-banner">
+                            <div class="phase-label">Поточний стан</div>
+                            <div class="phase-value" id="systemStatus">Готово</div>
+                            <div class="phase-subtle" id="iterationDisplay">Такт 0 / 50</div>
+                        </div>
+                    </div>
+                    <div class="metrics-grid">
+                        <div class="metric-card">
+                            <strong>Новизна</strong>
+                            <div class="metric-value" id="noveltyValue">0.00</div>
+                            <div class="metric-track"><div class="metric-fill novelty" id="noveltyBar"></div></div>
+                        </div>
+                        <div class="metric-card">
+                            <strong>Невизначеність</strong>
+                            <div class="metric-value" id="uncertaintyValue">0.00</div>
+                            <div class="metric-track"><div class="metric-fill uncertainty" id="uncertaintyBar"></div></div>
+                        </div>
+                        <div class="metric-card">
+                            <strong>Тиск сну</strong>
+                            <div class="metric-value" id="sleepPressureValue">0.00</div>
+                            <div class="metric-track"><div class="metric-fill sleep" id="sleepPressureBar"></div></div>
+                        </div>
+                        <div class="metric-card">
+                            <strong>Прогрес циклу</strong>
+                            <div class="metric-value" id="progressValue">0%</div>
+                            <div class="metric-track"><div class="metric-fill progress" id="progressBar"></div></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stream-toolbar">
+                    <div class="filter-tabs">
+                        <button class="filter-tab active" data-filter="all" onclick="filterMessages('all')">Всі <span class="filter-badge" id="badgeAll">0</span></button>
+                        <button class="filter-tab" data-filter="thought" onclick="filterMessages('thought')">Потік <span class="filter-badge" id="badgeThought">0</span></button>
+                        <button class="filter-tab" data-filter="sense" onclick="filterMessages('sense')">Сенсор <span class="filter-badge" id="badgeSense">0</span></button>
+                        <button class="filter-tab" data-filter="action" onclick="filterMessages('action')">Дія <span class="filter-badge" id="badgeAction">0</span></button>
+                        <button class="filter-tab" data-filter="sleep" onclick="filterMessages('sleep')">Сон <span class="filter-badge" id="badgeSleep">0</span></button>
+                        <button class="filter-tab" data-filter="user" onclick="filterMessages('user')">Користувач <span class="filter-badge" id="badgeUser">0</span></button>
+                        <button class="filter-tab" data-filter="external" onclick="filterMessages('external')">Зовнішні меседжі <span class="filter-badge" id="badgeExternal">0</span></button>
+                    </div>
+                    <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+                        <label style="font-size:13px; color:var(--muted); display:flex; gap:8px; align-items:center;">
+                            <span>Показувати</span>
+                            <select id="windowSelect" style="width:auto; padding:6px 10px; border-radius:12px;">
+                                <option value="10">10 останніх</option>
+                                <option value="20" selected>20 останніх</option>
+                                <option value="50">50 останніх</option>
+                                <option value="all">Всі</option>
+                            </select>
+                        </label>
+                        <label style="font-size:13px; color:var(--muted); display:flex; gap:8px; align-items:center;">
+                            <input type="checkbox" id="toggleVerboseMeta" />
+                            <span>Показувати докладні метрики</span>
+                        </label>
+                        <div class="inject-row">
+                            <div class="status-pill">Останній зовнішній інсайт: <span id="lastOutwardPreview">немає</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stream-content" id="output">
+                    <div class="empty-state">
+                        <div>
+                            <div class="empty-state-icon">🧠</div>
+                            <div>Після запуску тут з’являться когнітивні такти, сенсорні знімки й фази сну.</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <aside class="panel stats-panel">
+                <div class="panel-scroll">
+                    <section class="panel-section">
+                        <div class="section-title">Телеметрія</div>
+                        <div class="stats-grid">
+                            <div class="stat-card">
+                                <strong>Такт</strong>
+                                <div class="stat-number" id="statIteration">0</div>
+                            </div>
+                            <div class="stat-card">
+                                <strong>Потік</strong>
+                                <div class="stat-number" id="statThoughts">0</div>
+                            </div>
+                            <div class="stat-card">
+                                <strong>Сенсор</strong>
+                                <div class="stat-number" id="statSenses">0</div>
+                            </div>
+                            <div class="stat-card">
+                                <strong>Сон</strong>
+                                <div class="stat-number" id="statSleep">0</div>
+                            </div>
+                            <div class="stat-card">
+                                <strong>Дії</strong>
+                                <div class="stat-number" id="statActions">0</div>
+                            </div>
+                            <div class="stat-card">
+                                <strong>Активні вузли</strong>
+                                <div class="stat-number" id="statNodes">0</div>
+                            </div>
+                            <div class="stat-card">
+                                <strong>Невирішене</strong>
+                                <div class="stat-number" id="statUnresolved">0</div>
+                            </div>
+                        </div>
+                        <div class="mini-progress">
+                            <div class="progress-track"><div class="progress-fill" id="sideProgressBar"></div></div>
+                            <div class="progress-copy" id="progressText">0 / 50</div>
+                        </div>
+                    </section>
+
+                    <section class="panel-section">
+                        <div class="section-title">Робочий стан</div>
+                        <div class="info-stack">
+                            <div class="info-row"><span>Статус</span><span id="infoStatus">Готово</span></div>
+                            <div class="info-row"><span>Фаза</span><span id="infoPhase">idle</span></div>
+                            <div class="info-row"><span>Режим</span><span id="infoMode">exploration</span></div>
+                            <div class="info-row"><span>Режим середовища</span><span id="environmentModeValue">propose</span></div>
+                            <div class="info-row"><span>Домінантна потреба</span><span id="infoNeed">orientation</span></div>
+                            <div class="info-row"><span>Буфер сну</span><span id="statMemory">0</span></div>
+                            <div class="info-row"><span>Дії</span><span id="infoActionCount">0</span></div>
+                            <div class="info-row"><span>Зовнішні повідомлення</span><span id="statVisible">0</span></div>
+                            <div class="info-row"><span>Модель</span><span>deepseek-chat</span></div>
+                        </div>
+                        <div class="state-box" id="environmentResultBox" style="margin-top: 10px;">Світ ще не повертав результат дії.</div>
+                    </section>
+
+                    <section class="panel-section">
+                        <div class="section-title">Внутрішній драйвер</div>
+                        <div class="info-stack">
+                            <div class="info-row"><span>Ідентичність</span><span id="identityValue">continuous cognitive stream</span></div>
+                            <div class="info-row"><span>Напруга</span><span id="tensionValue">0.00</span></div>
+                            <div class="info-row"><span>Збій циклу</span><span id="failurePatternValue">none</span></div>
+                        </div>
+                        <div class="state-box" id="commitmentBox">Система ще не сформувала commitment.</div>
+                    </section>
+
+                    <section class="panel-section">
+                        <div class="section-title">Ритуал</div>
+                        <div class="section-copy">Останні сповіді та рекомендації вищого орієнтира.</div>
+                        <div class="state-box" id="higherReferenceBox">Higher-order reference will appear here.</div>
+                        <div class="state-box" style="margin-top:10px;" id="confessionList">Немає сповідей.</div>
+                    </section>
+
+
+
+                    <section class="panel-section">
+                        <div class="section-title">Живучість</div>
+                        <div class="info-stack">
+                            <div class="info-row"><span>Статус</span><span id="survivabilityStatus">stable</span></div>
+                            <div class="info-row"><span>Risk</span><span id="survivabilityRisk">0.00</span></div>
+                            <div class="info-row"><span>Stalled</span><span id="survivabilityStalled">0</span></div>
+                            <div class="info-row"><span>Останній успіх</span><span id="survivabilitySuccessTick">0</span></div>
+                        </div>
+                        <div class="state-box" id="survivabilityInterventionBox">Система поки працює стабільно.</div>
+                    </section>
+
+                    <section class="panel-section">
+                        <div class="section-title">Постійна пам’ять</div>
+                        <div class="info-stack">
+                            <div class="info-row"><span>Aura</span><span id="persistentMemoryAvailable">off</span></div>
+                            <div class="info-row"><span>Записів</span><span id="persistentMemoryCount">0</span></div>
+                            <div class="info-row"><span>Останній sleep store</span><span id="persistentMemoryStored">0</span></div>
+                            <div class="info-row"><span>Архівовано</span><span id="persistentMemoryArchived">0</span></div>
+                        </div>
+                        <div class="state-box" id="persistentRecallBox">Постійний recall ще не зібрано.</div>
+                        <div class="state-box" id="persistentSleepBox" style="margin-top: 10px;">Sleep-консолідація Aura ще не запускалась.</div>
+                    </section>
+
+                    <section class="panel-section">
+                        <div class="section-title">Карта потреб</div>
+                        <div class="need-grid">
+                            <div class="need-row"><div class="need-label">coherence</div><div class="need-track"><div class="need-fill" id="needCoherenceBar"></div></div><div class="need-value" id="needCoherenceValue">0.00</div></div>
+                            <div class="need-row"><div class="need-label">novelty</div><div class="need-track"><div class="need-fill" id="needNoveltyBar"></div></div><div class="need-value" id="needNoveltyValue">0.00</div></div>
+                            <div class="need-row"><div class="need-label">agency</div><div class="need-track"><div class="need-fill" id="needAgencyBar"></div></div><div class="need-value" id="needAgencyValue">0.00</div></div>
+                            <div class="need-row"><div class="need-label">continuity</div><div class="need-track"><div class="need-fill" id="needContinuityBar"></div></div><div class="need-value" id="needContinuityValue">0.00</div></div>
+                            <div class="need-row"><div class="need-label">orientation</div><div class="need-track"><div class="need-fill" id="needOrientationBar"></div></div><div class="need-value" id="needOrientationValue">0.00</div></div>
+                            <div class="need-row"><div class="need-label">relation</div><div class="need-track"><div class="need-fill" id="needRelationBar"></div></div><div class="need-value" id="needRelationValue">0.00</div></div>
+                            <div class="need-row"><div class="need-label">integration</div><div class="need-track"><div class="need-fill" id="needIntegrationBar"></div></div><div class="need-value" id="needIntegrationValue">0.00</div></div>
+                        </div>
+                    </section>
+
+                    <section class="panel-section">
+                        <div class="section-title">Останній інсайт</div>
+                        <div class="insight-box" id="lastOutwardBox">Система ще не винесла жодної думки назовні.</div>
+                    </section>
+
+                    <section class="panel-section">
+                        <div class="section-title">Пояснення</div>
+                        <div class="section-copy">
+                            Новизна відображає відмінність від попередніх думок. Невизначеність росте, коли накопичуються вузли без рішення або потрібен сенсорний сигнал. Тиск сну збирає обидва фактори разом із заповненням циклу.
+                        </div>
+                    </section>
+                </div>
+            </aside>
+        </main>
+    </div>
+
+    <script src="dashboard.js"></script>
+</body>
+</html>

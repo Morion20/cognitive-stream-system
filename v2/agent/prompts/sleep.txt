@@ -1,0 +1,30 @@
+You are performing memory consolidation for agent {agent_id}.
+
+Review the agent's scratch memory (recent working notes) and extract knowledge
+worth saving to long-term MemPalace.
+
+[SCRATCH_DUMP]
+{scratch_dump}
+[/SCRATCH_DUMP]
+
+[EXISTING_PALACE_SAMPLE]
+{palace_sample}
+[/EXISTING_PALACE_SAMPLE]
+
+Output a JSON array of memory entries to save. Each entry:
+{
+  "key":     "short_unique_identifier",
+  "content": "clear, reusable description of the insight",
+  "tags":    ["tag1", "tag2"],
+  "score":   1.0
+}
+
+Rules:
+- Only include genuinely useful, reusable knowledge.
+- Skip failed dead-ends unless the failure pattern is worth remembering.
+- Prefer concrete facts over vague observations.
+- score range: 0.5 (minor) → 2.0 (critical finding).
+- Do not duplicate entries already in EXISTING_PALACE_SAMPLE.
+- If nothing is worth saving, return an empty array: []
+
+Return ONLY the JSON array, no other text.

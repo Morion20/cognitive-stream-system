@@ -1,0 +1,23 @@
+{
+  "timestamp": 1774387871.7692444,
+  "checks": [
+    {
+      "name": "bash_noprofile_norc",
+      "cmd": [
+        "wsl.exe",
+        "-d",
+        "Ubuntu",
+        "-u",
+        "morion",
+        "bash",
+        "--noprofile",
+        "--norc",
+        "-c",
+        "echo hello; pwd"
+      ],
+      "returncode": 0,
+      "stdout": "hello\n/mnt/d/Work/Agent/Project 1.6\n",
+      "stderr": ""
+    }
+  ]
+}

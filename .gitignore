@@ -1,0 +1,89 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Environment
+.env
+.env.*
+!.env.example
+.venv
+env.bat
+*.env.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Debug / session data
+session_export.txt
+SESSION_CONTEXT.txt
+*.html
+!frontend/*.html
+
+# Copilot / AI tool logs
+.copilot_cmd_log_*.log
+.copilot*
+
+# Testing
+.pytest_cache/
+.tox/
+.coverage
+htmlcov/
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# Data / CSV exports
+*.csv
+
+# Config with secrets
+opencode_config.json
+openclaw_session_config.json
+
+# Temp files
+tmp_*
+*.tmp
+
+# Agent runtime state (NOT source code)
+backend/mempalace_palace/
+backend/memory_graph.json
+backend/session_state.json
+backend/session_history.log
+backend/scratch_memory.json
+backend/skills.json
+backend/wsl_raw_debug.log
+v2/data/
+

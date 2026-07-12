@@ -1,0 +1,49 @@
+{
+  "timestamp": 1774387808.9516003,
+  "checks": [
+    {
+      "name": "dash_e_bash_lc",
+      "cmd": [
+        "wsl.exe",
+        "-d",
+        "Ubuntu",
+        "-u",
+        "morion",
+        "-e",
+        "bash",
+        "-lc",
+        "echo hello; pwd"
+      ],
+      "error": "Command '['wsl.exe', '-d', 'Ubuntu', '-u', 'morion', '-e', 'bash', '-lc', 'echo hello; pwd']' timed out after 12 seconds"
+    },
+    {
+      "name": "bash_lc_no_e",
+      "cmd": [
+        "wsl.exe",
+        "-d",
+        "Ubuntu",
+        "-u",
+        "morion",
+        "bash",
+        "-lc",
+        "echo hello; pwd"
+      ],
+      "error": "Command '['wsl.exe', '-d', 'Ubuntu', '-u', 'morion', 'bash', '-lc', 'echo hello; pwd']' timed out after 12 seconds"
+    },
+    {
+      "name": "double_dash_bash_lc",
+      "cmd": [
+        "wsl.exe",
+        "-d",
+        "Ubuntu",
+        "-u",
+        "morion",
+        "--",
+        "bash",
+        "-lc",
+        "echo hello; pwd"
+      ],
+      "error": "Command '['wsl.exe', '-d', 'Ubuntu', '-u', 'morion', '--', 'bash', '-lc', 'echo hello; pwd']' timed out after 12 seconds"
+    }
+  ]
+}
